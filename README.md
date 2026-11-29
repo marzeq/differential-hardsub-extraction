@@ -10,6 +10,19 @@ The videos need the same footage, timing, frame size, and frame rate. Check the 
 - You want subtitles you can turn on and off while keeping their original appearance, including signs and custom typesetting.
 - You want to combine the clean picture, audio tracks, and subtitles into one MKV without re-encoding the video or audio.
 
+## This vs OCR extraction
+
+| Criterion | Differential Extraction | OCR Extraction | Judgement |
+| ---------- | ---------------------- | -------------- | -------- |
+| Subtitle styling and positioning | Preserved | Lost | DE wins |
+| Subtitle timing | Preserved | May be inaccurate | DE wins |
+| Performance | Generally faster | Generally slower | DE wins |
+| Subtitle language | Any | Only supported languages | DE wins |
+| Artifacts/misreads/glitches | Possible visual artifacts | Possible OCR misreads | Neither is ideal |
+| Source requirements | Clean and hardsubbed videos | Hardsubbed video only | OCR wins |
+| Output format | PGS bitmap (.sup) | Text-based (.srt, .ass, etc.) | OCR wins on wider compatibility |
+| Editability after extraction | Not editable | Editable | OCR wins |
+
 ## Setup
 
 Install Python 3.10 or newer, FFmpeg, and ffprobe. From this repository, create and activate a virtual environment:
@@ -48,6 +61,8 @@ python -m pip install -r requirements.txt
    ```
 
    Omit `--roi-file` if you did not create one. The full videos are processed by default. A compatible GPU is used automatically when available; otherwise the app uses the CPU.
+
+   Try `--edge-cleanup` if you see glitches or missing pixels in the output.
 
    Extraction stops and reports the exact timestamp and frame number if the footage differs too much. Add a skip or allow range in the editor, then rerun.
 
