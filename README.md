@@ -21,7 +21,7 @@ The videos need the same footage, timing, frame size, and frame rate. Check the 
 | Artifacts/misreads/glitches | Possible visual artifacts | Possible OCR misreads | Neither is ideal |
 | Source requirements | Clean and hardsubbed videos | Hardsubbed video only | OCR wins |
 | Output format | PGS bitmap (.sup) | Text-based (.srt, .ass, etc.) | OCR wins on wider compatibility |
-| Editability after extraction | Not editable | Editable | OCR wins |
+| Editability after extraction | More difficult | Easily editable | OCR wins |
 
 ## Setup
 
