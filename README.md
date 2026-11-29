@@ -10,7 +10,7 @@ The videos need the same footage, timing, frame size, and frame rate. Check the 
 - You want subtitles you can turn on and off while keeping their original appearance, including signs and custom typesetting.
 - You want to combine the clean picture, audio tracks, and subtitles into one MKV without re-encoding the video or audio.
 
-## This vs OCR extraction
+## Differential Extraction vs OCR extraction
 
 | Criterion | Differential Extraction | OCR Extraction | Judgement |
 | ---------- | ---------------------- | -------------- | -------- |
@@ -22,6 +22,13 @@ The videos need the same footage, timing, frame size, and frame rate. Check the 
 | Source requirements | Clean and hardsubbed videos | Hardsubbed video only | OCR wins |
 | Output format | PGS bitmap (.sup) | Text-based (.srt, .ass, etc.) | OCR wins on wider compatibility |
 | Editability after extraction | More difficult | Easily editable | OCR wins |
+
+### Mixed use
+
+Of course, you can use both methods together, for example:
+
+- Extract first with DE, then run OCR over that to try and minimise OCR misreads. This is especially useful for non-Latin scripts, or when the hardsubbed video has a lot of background noise or visual effects that confuse OCR.
+- Extract speech subtitles with OCR, then extract signs and other non-speech subtitles with DE, then combine into one subtitle track.
 
 ## Setup
 
@@ -76,3 +83,14 @@ python -m pip install -r requirements.txt
    Adjust the audio `-map` entries for your files. The example includes the first audio track from each video.
 
 For source checks, short review runs, device setup, and tuning options, see [ADVANCED.md](ADVANCED.md).
+
+## Performance
+
+Tested on my 9070 XT + 9600X using GPU acceleration I got these results on a variety of sources:
+
+| Resolution | Edge cleanup? | On allowed mismatches? | FPS | 
+| ---------- | ------------- | ---------------------- | --- | 
+| 1080p | No | No | 100-120 |
+| 1080p | Yes | No | 80-90 |
+| 1080p | No | Yes | 30-40 |
+| 1080p | Yes | Yes | 20-30 |
