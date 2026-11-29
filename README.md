@@ -88,9 +88,17 @@ For source checks, short review runs, device setup, and tuning options, see [ADV
 
 Tested on my 9070 XT + 9600X using GPU acceleration I got these results on a variety of sources:
 
-| Resolution | Edge cleanup? | On allowed mismatches? | FPS | 
-| ---------- | ------------- | ---------------------- | --- | 
-| 1080p | No | No | 100-120 |
-| 1080p | Yes | No | 80-90 |
-| 1080p | No | Yes | 30-40 |
-| 1080p | Yes | Yes | 20-30 |
+| Resolution | Edge cleanup? | On allowed mismatches? | While skipping? | FPS | 
+| ---------- | ------------- | ---------------------- | --------------- | --- | 
+| 1080p | No | No | --- | 100-120 |
+| 1080p | Yes | No | --- | 80-90 |
+| 1080p | No | Yes | --- | 30-40 |
+| 1080p | Yes | Yes | --- | 20-30 |
+| 1080p | --- | --- | Yes | 300-400 |
+
+Under typical conditions, a 24 minute source might take aroujnd 5-7 minutes depending on various conditions and whether edge cleanup is used.
+
+An approximately eight-hour source was processed in around two hours with edge cleanup enabled, demonstrating sustained performance on long-form sources.
+
+Minimising ROI sizes and skipping irrelevant footage can significantly improve performance. The ROI editor can help optimise both, I enourage you to
+use it as tightly as possible to improve performance and reduce visual artifacts.
