@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROI editor · differential-hardsub-extraction</title>
+<style>
+:root{font:15px/1.45 system-ui,sans-serif;color:#e8edf4;background:#0c111a}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}
+button{cursor:pointer;background:#252f40;color:#e8edf4;border:1px solid #40516b;border-radius:8px;padding:8px 12px}
+button:hover{background:#32445d}button.active,.primary{background:#37b6a1;color:#061915;border-color:#37b6a1;font-weight:700}
+button.danger{color:#ffb7ad}input,select{background:#101a29;color:#e8edf4;border:1px solid #45566c;border-radius:6px;padding:7px;min-width:0}
+header{padding:18px 24px;border-bottom:1px solid #273346;display:flex;align-items:baseline;gap:20px;flex-wrap:wrap}
+h1{font-size:19px;margin:0}header p{margin:0;color:#9db0c5}
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:calc(100vh - 76px)}
+.stage{padding:20px;min-width:0}.toolbar,.range-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.toolbar label,.range-controls label{color:#aabacf}.toolbar input{width:130px}.toolbar #frameNumber{width:105px}.range-controls input{width:135px}
+.canvas-wrap{background:#06090e;border:1px solid #334052;border-radius:10px;overflow:hidden;line-height:0}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+aside{padding:20px;border-left:1px solid #273346;background:#111a27}h2{font-size:16px;margin:0 0 4px}
+h3{font-size:14px;margin:20px 0 5px}.muted{color:#9db0c5;font-size:13px}#videoName{overflow-wrap:anywhere}
+#boxes,#ranges{display:grid;gap:9px;margin:17px 0}.box,.range-row{border:1px solid #3b4c62;border-radius:9px;padding:10px;background:#172334;cursor:pointer}
+.box.selected{border-color:#37b6a1;box-shadow:0 0 0 1px #37b6a1}
+.box-head,.range-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.box-head strong,.range-head strong{font-size:14px}.coords{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.coords label{font-size:11px;color:#aabacf}.coords input{display:block;width:100%;margin-top:3px;padding:5px;font-size:12px}
+.box button,.range-row button{font-size:12px;padding:4px 7px}
+.timeline{display:flex;align-items:center;gap:10px;margin:0 0 8px}.timeline input{flex:1;accent-color:#37b6a1}
+.timeline span{font-variant-numeric:tabular-nums;color:#aabacf;font-size:13px;white-space:nowrap}
+.range-track{height:18px;margin:0 68px 12px;background:#1d2939;border-radius:5px;position:relative;overflow:hidden}
+.range-bar{position:absolute;top:2px;height:14px;min-width:2px;border-radius:3px;cursor:pointer}
+.range-bar.skip{background:#e58c61}.range-bar.allow{background:#9f8cf4}
+.range-row.skip{border-left:4px solid #e58c61}.range-row.allow{border-left:4px solid #9f8cf4}
+.range-legend{margin:-5px 0 14px;font-size:12px;color:#aabacf}.range-legend span{margin-right:14px}
+.swatch{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}.swatch.skip{background:#e58c61}.swatch.allow{background:#9f8cf4}
+.file-actions{display:flex;gap:8px}.file-actions button{flex:1}.status{min-height:20px;margin-top:12px;font-size:13px;color:#aabacf}
+.status.error{color:#ff9f90}.status.good{color:#64d5bd}.help{font-size:13px;color:#aabacf;line-height:1.55;margin-top:15px}
+@media(max-width:900px){main{display:block}aside{border-left:0;border-top:1px solid #273346}.range-track{margin-left:0;margin-right:0}}
+</style>
+<header><h1>Differential hardsub extraction · ROI editor</h1><p>Choose subtitle areas and timeline exceptions</p></header>
+<main>
+  <section class="stage">
+    <div class="toolbar">
+      <label for="time">Preview time</label><input id="time" aria-label="Preview time" placeholder="HH:MM:SS">
+      <button id="load">Go to time</button>
+      <label for="frameNumber">Frame</label><input id="frameNumber" type="number" min="0" step="1" aria-label="Source frame number">
+      <button id="goFrame">Go to frame</button>
+    </div>
+    <div class="toolbar">
+      <button id="previous10">−10s</button><button id="previous5">−5s</button><button id="previous1s">−1s</button>
+      <button id="previous" title="Previous frame">−1 frame</button><button id="next" title="Next frame">+1 frame</button>
+      <button id="next1s">+1s</button><button id="next5">+5s</button><button id="next10">+10s</button>
+      <button id="draw" class="active">Draw box</button><button id="select">Select / move</button><button id="delete" class="danger">Delete selected</button>
+    </div>
+    <div class="timeline"><span id="currentTime">00:00:00</span><input id="timeline" type="range" min="0" max="1" step="any" value="0" aria-label="Video timeline"><span id="totalTime">00:00:00</span></div>
+    <div id="timelineRanges" class="range-track" aria-label="Timeline exception ranges"></div>
+    <div class="range-legend"><span><i class="swatch skip"></i>Skip: emit nothing</span><span><i class="swatch allow"></i>Allow mismatch: extract anyway</span></div>
+    <div class="range-controls">
+      <select id="rangeKind" aria-label="Range action"><option value="skip">Skip</option><option value="allow">Allow mismatch</option></select>
+      <select id="rangeUnit" aria-label="Range boundary format"><option value="time">Timestamp</option><option value="frame">Frame number</option></select>
+      <label for="rangeStart">Start</label><input id="rangeStart" placeholder="HH:MM:SS">
+      <button id="startHere">Use preview</button>
+      <label for="rangeEnd">End</label><input id="rangeEnd" placeholder="HH:MM:SS">
+      <button id="endHere">Use preview</button><button id="addRange">Add range</button>
+    </div>
+    <div class="canvas-wrap"><canvas id="canvas" aria-label="Video frame and ROI boxes"></canvas></div>
+    <p class="muted" id="frameInfo"></p>
+  </section>
+  <aside>
+    <h2>Regions of interest</h2><div class="muted" id="videoName"></div><div id="boxes"></div>
+    <h3>Timeline exceptions</h3><div class="muted">Ranges use the video timeline. End is exclusive.</div><div id="ranges"></div>
+    <div class="file-actions"><button id="open">Open ROI JSON</button><button id="save" class="primary">Save ROI JSON…</button></div>
+    <input id="fileInput" type="file" accept=".json,application/json" hidden>
+    <div id="status" class="status" role="status"></div>
+    <p class="help">Draw subtitle boxes on the frame. For a section that cannot be compared, add a Skip range. Use Allow mismatch only when you want extraction to continue despite different footage. Ranges cannot overlap.</p>
+    <p class="muted" id="fileName">No ROI file opened</p>
+  </aside>
+</main>
+<script src="/roi_editor.js" defer></script>
+</html>

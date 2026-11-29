@@ -1,0 +1,40 @@
+# Source videos stay local; never commit the multi-gigabyte inputs.
+*.mp4
+*.mkv
+*.mov
+*.avi
+*.webm
+*.sup
+
+# Python environments and generated package files.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Extractor output, caches, and temporary files.
+artifacts/
+subtitles_output/
+*.roi.json
+*.npy
+*.npz
+*.prof
+*.log
+*.partial
+
+# Editor and operating-system files.
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
